@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ request.app.title }}</title>
+  {% if task_id and not result and not error %}
+  <meta http-equiv="refresh" content="2">
+  {% endif %}
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4efe7;
+      --panel: #fffaf3;
+      --ink: #1d1b18;
+      --accent: #b2562d;
+      --accent-soft: #ead2c5;
+      --ok: #245b3d;
+      --err: #9c2f2f;
+      --line: #d7c7b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(circle at top left, #f7dcc1 0, transparent 30%),
+        linear-gradient(135deg, #f4efe7, #efe5da);
+      color: var(--ink);
+    }
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 48px 20px 64px;
+    }
+    .hero, .card {
+      background: rgba(255, 250, 243, 0.92);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(63, 38, 18, 0.08);
+      backdrop-filter: blur(6px);
+    }
+    .hero { margin-bottom: 20px; }
+    h1, h2 { margin-top: 0; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    label, p { line-height: 1.5; }
+    textarea, input {
+      width: 100%;
+      margin-top: 8px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font: inherit;
+    }
+    textarea { min-height: 160px; resize: vertical; }
+    button {
+      margin-top: 14px;
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      background: var(--accent);
+      color: #fff;
+      font: inherit;
+      cursor: pointer;
+    }
+    .status {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      margin-top: 10px;
+    }
+    .message, .error, .result { margin-top: 20px; }
+    .message { color: var(--ok); }
+    .error { color: var(--err); }
+    .result {
+      white-space: pre-wrap;
+      background: #fff;
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+    }
+    .hint { color: #5c554f; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      {% if request.query_params.get("message") == "token_saved" %}
+      <p class="message">Токен сохранён. Теперь можно отправлять запросы к модели.</p>
+      {% endif %}
+      {% if request.query_params.get("message") == "request_accepted" %}
+      <p class="message">Запрос принят и поставлен в очередь. Страница обновится автоматически.</p>
+      {% endif %}
+      {% if message %}
+      <p class="message">{{ message }}</p>
+      {% endif %}
+      {% if error %}
+      <p class="error">{{ error }}</p>
+      {% endif %}
+      {% if not error and not message and not request.query_params.get("message") %}
+      <p class="hint">Получите JWT в Auth Service (Swagger), сохраните его здесь и задайте вопрос модели.</p>
+      {% endif %}
+    </section>
+
+    <section class="grid">
+      <form class="card" action="/token" method="post">
+        <h2>JWT-токен</h2>
+        <label for="token">Вставьте токен</label>
+        <textarea id="token" name="token" placeholder="eyJhbGciOi..." required></textarea>
+        <button type="submit">Сохранить токен</button>
+        <p class="status">{{ "Токен сохранён" if has_token else "Токен ещё не сохранён" }}</p>
+      </form>
+
+      <form class="card" action="/ask" method="post">
+        <h2>Вопрос к модели</h2>
+        <label for="prompt">Что вы хотите спросить?</label>
+        <textarea id="prompt" name="prompt" placeholder="Например: Объясни простыми словами, как работает JWT." required></textarea>
+        <button type="submit">Отправить запрос</button>
+        {% if task_id and not result and not error %}
+        <p class="status">Задача {{ task_status or "PENDING" }}. Ожидание ответа...</p>
+        {% endif %}
+      </form>
+    </section>
+
+    {% if result %}
+    <section class="card">
+      <h2>Ответ модели</h2>
+      <div class="result">{{ result }}</div>
+    </section>
+    {% endif %}
+  </main>
+</body>
+</html>
