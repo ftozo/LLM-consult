@@ -83,13 +83,6 @@ uv run pytest -v
 - **Web Service, unit** (`tests/test_jwt_unit.py`): валидация JWT (подпись, exp, sub), генерация/переиспользование client_id.
 - **Web Service, интеграционные + мок** (`tests/test_web_integration.py`): рендер HTML, `POST /token` сохраняет валидный JWT в (fake)Redis и отклоняет невалидный, `POST /ask` без/с истёкшим токеном отказывает, с валидным токеном — ставит задачу в Celery (мок `delay`).
 
-## Скриншоты для отчёта
-
-- Swagger Auth Service: register, login, `/auth/me`.
-- Web Service: начальная страница, «Токен сохранён», «Запрос принят… PENDING», ответ модели.
-- RabbitMQ Management (Overview/Queues): очереди Celery, publish/deliver rate, подключения web_service и celery_worker.
-- Вывод `pytest` обоих сервисов.
-
 ## Структура проекта
 
 ```
@@ -119,7 +112,12 @@ docker-compose.yml
 ```
 
 
-## Работа приложения
+## Скриншоты для отчёта
+
+- Swagger Auth Service: register, login, `/auth/me`.
+- Web Service: начальная страница, «Токен сохранён», «Запрос принят… PENDING», ответ модели.
+- RabbitMQ Management (Overview/Queues): очереди Celery, publish/deliver rate, подключения web_service и celery_worker.
+- Вывод `pytest` обоих сервисов.
 
 1. Auth service (Swagger)
 ![alt text](image.png)
